@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustedRoutes v2.0 - Smart Route Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #2a5298;
+            --primary-dark: #1e3c72;
+            --accent-green: #38ef7d;
+            --accent-orange: #ff9a56;
+            --text-dark: #333;
+            --text-light: #666;
+            --bg-light: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 70px;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            height: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .main-content {
+            margin-top: 70px;
+            padding: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 90px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-blue);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-large {
+            padding: 1.5rem 3rem;
+            font-size: 1.2rem;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .form-container {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-section {
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section h3 {
+            color: var(--primary-blue);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        .rate-suggestion {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .rate-suggestion h4 {
+            color: white !important;
+            margin-bottom: 0.5rem;
+        }
+
+        .results-container {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-top: 2rem;
+        }
+
+        .profit-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            color: var(--white);
+        }
+
+        .profit-positive {
+            background: #28a745;
+        }
+
+        .profit-negative {
+            background: #dc3545;
+        }
+
+        .route-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .detail-card {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .detail-card h4 {
+            color: var(--primary-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .market-comparison {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+        }
+
+        .market-comparison h4 {
+            color: white !important;
+            margin-bottom: 1rem;
+        }
+
+        .confidence-meter {
+            width: 100%;
+            height: 20px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: var(--accent-green);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+        }
+
+        .recommendation.warning {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        }
+
+        .recommendation h4 {
+            color: white !important;
+            margin-bottom: 0.5rem;
+        }
+
+        .route-history {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .history-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e1e5e9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .route-info h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .route-meta {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .fuel-price-indicator {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: var(--accent-orange);
+            color: white;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .round-trip-summary {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+        }
+
+        .round-trip-summary h4 {
+            color: white !important;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                🚛 TrustedRoutes
+            </div>
+            <div class="nav-links">
+                <a class="nav-link active" onclick="showPage('dashboard')" id="nav-dashboard">Dashboard</a>
+                <a class="nav-link" onclick="showPage('analyzer')" id="nav-analyzer">Route Analyzer</a>
+                <a class="nav-link" onclick="showPage('export')" id="nav-export">Export</a>
+                <a class="nav-link" onclick="showPage('history')" id="nav-history">History</a>
+                <a class="nav-link" onclick="showPage('settings')" id="nav-settings">Settings</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="hero">
+                <h1>Welcome to TrustedRoutes</h1>
+                <p>Smart route analysis with round-trip planning and intelligent rate calculations</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalRoutes">0</div>
+                    <div class="stat-label">Routes Analyzed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgProfit">$0</div>
+                    <div class="stat-label">Average Profit</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="profitablePercent">0%</div>
+                    <div class="stat-label">Profitable Routes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgMarketRate">$0.00</div>
+                    <div class="stat-label">Avg Market Rate</div>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <h2 style="margin-bottom: 1rem;">Recent Route Analysis</h2>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">No routes analyzed yet. Click "Analyze New Route" to get started!</p>
+                <button class="btn btn-large" onclick="showPage('analyzer')" id="analyzeNewBtn">Analyze New Route</button>
+            </div>
+        </div>
+
+        <!-- Enhanced Route Analyzer Page -->
+        <div id="analyzer" class="page">
+            <div class="hero">
+                <h1>Enhanced Route Analyzer</h1>
+                <p>Round-trip planning • Smart rate calculations • Export ready reports</p>
+            </div>
+
+            <div class="form-container">
+                <form id="routeForm">
+                    <!-- Initial Route Section -->
+                    <div class="form-section">
+                        <h3>🚛 Initial Route</h3>
+                        
+                        <div class="form-group">
+                            <label for="currentLocation">Current Location</label>
+                            <input type="text" id="currentLocation" placeholder="e.g., Dallas, TX" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pickupLocation">Pickup Location</label>
+                                <input type="text" id="pickupLocation" placeholder="e.g., Los Angeles, CA" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="deliveryLocation">Delivery Location</label>
+                                <input type="text" id="deliveryLocation" placeholder="e.g., Atlanta, GA" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="loadRate">Load Rate ($ per mile) - Leave blank for rate calculation</label>
+                                <input type="number" id="loadRate" step="0.01" placeholder="e.g., 2.80 or leave blank">
+                            </div>
+                            <div class="form-group">
+                                <label for="equipmentType">Equipment Type</label>
+                                <select id="equipmentType">
+                                    <option value="dry_van">Dry Van</option>
+                                    <option value="reefer">Reefer</option>
+                                    <option value="flatbed">Flatbed</option>
+                                    <option value="step_deck">Step Deck</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="targetProfit">Target Profit (for rate calculation)</label>
+                                <input type="number" id="targetProfit" value="100" placeholder="e.g., 100">
+                            </div>
+                            <div class="form-group">
+                                <label for="profitType">Profit Type</label>
+                                <select id="profitType">
+                                    <option value="total">Total Profit ($)</option>
+                                    <option value="per_mile">Per Mile ($)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Return Route Section -->
+                    <div class="form-section">
+                        <h3>🔄 Return Route (Optional)</h3>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="includeReturn" onchange="toggleReturnRoute()">
+                            <label for="includeReturn">Include return route analysis</label>
+                        </div>
+
+                        <div id="returnRouteFields" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="returnPickup">Return Pickup Location</label>
+                                    <input type="text" id="returnPickup" placeholder="e.g., Atlanta, GA">
+                                </div>
+                                <div class="form-group">
+                                    <label for="returnDelivery">Return Delivery Location</label>
+                                    <input type="text" id="returnDelivery" placeholder="e.g., Dallas, TX">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="returnRate">Return Load Rate ($ per mile)</label>
+                                    <input type="number" id="returnRate" step="0.01" placeholder="e.g., 2.20 or leave blank">
+                                </div>
+                                <div class="form-group">
+                                    <label for="returnEquipment">Return Equipment Type</label>
+                                    <select id="returnEquipment">
+                                        <option value="dry_van">Dry Van</option>
+                                        <option value="reefer">Reefer</option>
+                                        <option value="flatbed">Flatbed</option>
+                                        <option value="step_deck">Step Deck</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-large" style="width: 100%;" id="analyzeButton">
+                        Analyze Route Profitability
+                    </button>
+                </form>
+
+                <!-- Rate Suggestion Display -->
+                <div id="rateSuggestion" class="rate-suggestion">
+                    <h4>💡 Smart Rate Suggestion</h4>
+                    <p id="rateSuggestionText"></p>
+                </div>
+            </div>
+
+            <div id="analysisResults" class="results-container" style="display: none;">
+                <!-- Enhanced results will be populated here -->
+            </div>
+        </div>
+
+        <!-- Export Page -->
+        <div id="export" class="page">
+            <div class="hero">
+                <h1>Export Analysis</h1>
+                <p>Generate professional reports for clients and record keeping</p>
+            </div>
+
+            <div id="exportContent">
+                <div id="noAnalysisMessage" class="form-container" style="text-align: center;">
+                    <h3 style="color: var(--text-light); margin-bottom: 1rem;">No Analysis Available</h3>
+                    <p style="color: var(--text-light); margin-bottom: 2rem;">
+                        Please analyze a route first to generate export reports.
+                    </p>
+                    <button class="btn btn-large" onclick="showPage('analyzer')">
+                        Go to Route Analyzer
+                    </button>
+                </div>
+
+                <div id="exportOptions" style="display: none;">
+                    <!-- Analysis Summary -->
+                    <div class="form-container">
+                        <h3 style="color: var(--primary-blue); margin-bottom: 1rem;">📊 Current Analysis</h3>
+                        <div id="analysisSummary">
+                            <!-- Analysis summary will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Export Options -->
+                    <div class="form-container">
+                        <h3 style="color: var(--primary-blue); margin-bottom: 1rem;">📄 Export Options</h3>
+                        
+                        <div class="route-details">
+                            <div class="detail-card">
+                                <h4>📊 Excel Spreadsheet</h4>
+                                <p style="margin-bottom: 1rem;">Comprehensive data export perfect for:</p>
+                                <ul style="margin-bottom: 1.5rem; padding-left: 1.5rem;">
+                                    <li>Financial analysis and calculations</li>
+                                    <li>Data manipulation and custom charts</li>
+                                    <li>Sharing with accounting/finance teams</li>
+                                    <li>Historical record keeping</li>
+                                </ul>
+                                <button class="btn btn-success" onclick="exportToExcel()" style="width: 100%;">
+                                    📊 Export to Excel (.csv)
+                                </button>
+                            </div>
+
+                            <div class="detail-card">
+                                <h4>📄 PDF Report</h4>
+                                <p style="margin-bottom: 1rem;">Professional formatted report ideal for:</p>
+                                <ul style="margin-bottom: 1.5rem; padding-left: 1.5rem;">
+                                    <li>Client presentations</li>
+                                    <li>Professional documentation</li>
+                                    <li>Email attachments</li>
+                                    <li>Print-ready formats</li>
+                                </ul>
+                                <button class="btn btn-secondary" onclick="generatePDFReport()" style="width: 100%;">
+                                    📄 Generate PDF Report
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Export History -->
+                        <div style="margin-top: 2rem;">
+                            <h4 style="color: var(--primary-blue); margin-bottom: 1rem;">📋 Recent Exports</h4>
+                            <div id="exportHistory" class="route-history">
+                                <div class="history-item">
+                                    <div class="route-info">
+                                        <h4>No exports yet</h4>
+                                        <div class="route-meta">Your exported files will appear here</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export Settings -->
+                    <div class="form-container">
+                        <h3 style="color: var(--primary-blue); margin-bottom: 1rem;">⚙️ Export Settings</h3>
+                        
+                        <div class="form-group">
+                            <label for="companyName">Company Name (for reports)</label>
+                            <input type="text" id="companyName" placeholder="Your Company Name" value="RMTD Logistics">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="reportFormat">PDF Report Format</label>
+                                <select id="reportFormat">
+                                    <option value="detailed">Detailed Analysis</option>
+                                    <option value="summary">Executive Summary</option>
+                                    <option value="client">Client Presentation</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="includeMarketData">Include Market Data</label>
+                                <select id="includeMarketData">
+                                    <option value="yes">Yes - Include market analysis</option>
+                                    <option value="no">No - Financial data only</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button class="btn" onclick="saveExportSettings()">Save Export Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div id="history" class="page">
+            <div class="hero">
+                <h1>Route History</h1>
+                <p>View your previous route analyses and export reports</p>
+            </div>
+
+            <div class="route-history" id="routeHistoryContainer">
+                <div class="history-item">
+                    <div class="route-info">
+                        <h4>No routes analyzed yet</h4>
+                        <div class="route-meta">Start analyzing routes to see your history here</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings" class="page">
+            <div class="hero">
+                <h1>Settings</h1>
+                <p>Configure your truck specifications and market preferences</p>
+            </div>
+
+            <div class="form-container">
+                <h3 style="margin-bottom: 1rem;">Truck Specifications</h3>
+                <div class="form-group">
+                    <label for="truckMpg">Truck MPG</label>
+                    <input type="number" id="truckMpg" value="6.5" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="operatingCost">Base Operating Cost ($ per mile)</label>
+                    <input type="number" id="operatingCost" value="1.85" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="driverPay">Driver Pay ($ per mile)</label>
+                    <input type="number" id="driverPay" value="0.55" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="homeBase">Home Base</label>
+                    <input type="text" id="homeBase" value="Dallas, TX">
+                </div>
+
+                <button class="btn" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('TrustedRoutes v2.0 - JavaScript Loading...');
+        
+        // Enhanced application state
+        var appState = {
+            settings: {
+                truckMpg: 6.5,
+                operatingCost: 1.85,
+                driverPay: 0.55,
+                homeBase: 'Dallas, TX'
+            },
+            routeHistory: [],
+            currentAnalysis: null
+        };
+
+        console.log('Application state initialized:', appState);
+
+        // Toggle return route fields
+        function toggleReturnRoute() {
+            var checkbox = document.getElementById('includeReturn');
+            var fields = document.getElementById('returnRouteFields');
+            fields.style.display = checkbox.checked ? 'block' : 'none';
+            
+            // Auto-populate return fields if initial route is filled
+            if (checkbox.checked) {
+                var deliveryLocation = document.getElementById('deliveryLocation').value;
+                var homeBase = appState.settings.homeBase;
+                
+                if (deliveryLocation && !document.getElementById('returnPickup').value) {
+                    document.getElementById('returnPickup').value = deliveryLocation;
+                }
+                if (homeBase && !document.getElementById('returnDelivery').value) {
+                    document.getElementById('returnDelivery').value = homeBase;
+                }
+            }
+        }
+
+        // Smart rate calculator
+        function calculateMinimumRate(costs, targetProfit, profitType, miles) {
+            var totalCosts = costs.fuelCost + costs.driverCost + costs.operatingCost;
+            
+            if (profitType === 'per_mile') {
+                var totalTargetProfit = targetProfit * miles;
+            } else {
+                var totalTargetProfit = targetProfit;
+            }
+            
+            var requiredRevenue = totalCosts + totalTargetProfit;
+            var minimumRate = requiredRevenue / miles;
+            
+            return {
+                minimumRate: Math.round(minimumRate * 100) / 100,
+                totalCosts: totalCosts,
+                targetProfit: totalTargetProfit,
+                requiredRevenue: requiredRevenue
+            };
+        }
+
+        // Enhanced market rate calculation
+        function getMarketRate(origin, destination, equipmentType, distance) {
+            var baseRates = {
+                'dry_van': 2.45,
+                'reefer': 2.85,
+                'flatbed': 2.65,
+                'step_deck': 2.95
+            };
+            
+            var baseRate = baseRates[equipmentType] || 2.45;
+            var laneMultipliers = getLaneMultiplier(origin, destination);
+            var seasonalFactor = getSeasonalFactor();
+            var demandFactor = getDemandFactor(origin, destination);
+            var distanceFactor = getDistanceFactor(distance);
+            
+            var marketRate = baseRate * laneMultipliers * seasonalFactor * demandFactor * distanceFactor;
+            var confidence = calculateConfidence(origin, destination, equipmentType);
+            
+            return {
+                rate: Math.round(marketRate * 100) / 100,
+                confidence: confidence,
+                factors: {
+                    base: baseRate,
+                    lane: laneMultipliers,
+                    seasonal: seasonalFactor,
+                    demand: demandFactor,
+                    distance: distanceFactor
+                }
+            };
+        }
+
+        function getLaneMultiplier(origin, destination) {
+            var highDemandLanes = {
+                'california_texas': 1.25, 'texas_california': 1.15,
+                'florida_northeast': 1.20, 'northeast_florida': 1.10,
+                'texas_northeast': 1.15, 'northeast_texas': 1.08,
+                'california_northeast': 1.30, 'southeast_midwest': 1.12,
+                'midwest_southeast': 1.08
+            };
+            
+            var originRegion = getRegion(origin);
+            var destRegion = getRegion(destination);
+            var laneKey = originRegion + '_' + destRegion;
+            
+            return highDemandLanes[laneKey] || 1.0;
+        }
+
+        function getRegion(location) {
+            var loc = location.toLowerCase();
+            if (loc.includes('ca') || loc.includes('california') || loc.includes('nevada') || loc.includes('oregon')) return 'california';
+            if (loc.includes('tx') || loc.includes('texas') || loc.includes('ok') || loc.includes('oklahoma')) return 'texas';
+            if (loc.includes('fl') || loc.includes('florida') || loc.includes('ga') || loc.includes('georgia') || loc.includes('sc') || loc.includes('north carolina')) return 'southeast';
+            if (loc.includes('ny') || loc.includes('pa') || loc.includes('nj') || loc.includes('ma') || loc.includes('ct')) return 'northeast';
+            if (loc.includes('il') || loc.includes('in') || loc.includes('oh') || loc.includes('mi') || loc.includes('wi')) return 'midwest';
+            return 'other';
+        }
+
+        function getSeasonalFactor() {
+            var month = new Date().getMonth();
+            var seasonalFactors = [0.95, 0.92, 0.98, 1.05, 1.15, 1.20, 1.18, 1.12, 1.08, 1.02, 1.25, 1.30];
+            return seasonalFactors[month];
+        }
+
+        function getDemandFactor(origin, destination) {
+            var baseDemand = 1.0;
+            var randomFactor = 0.85 + (Math.random() * 0.30);
+            return Math.round((baseDemand * randomFactor) * 100) / 100;
+        }
+
+        function getDistanceFactor(distance) {
+            if (distance > 1500) return 1.15;
+            if (distance > 1000) return 1.08;
+            if (distance > 500) return 1.02;
+            return 0.95;
+        }
+
+        function calculateConfidence(origin, destination, equipmentType) {
+            var baseConfidence = 75;
+            var equipmentBonus = equipmentType === 'dry_van' ? 15 : 10;
+            var laneBonus = getLaneMultiplier(origin, destination) > 1.1 ? 10 : 5;
+            return Math.min(95, baseConfidence + equipmentBonus + laneBonus);
+        }
+
+        // Enhanced fuel pricing
+        function getRegionalFuelPrice(location) {
+            var regionalPrices = {
+                'california': 4.65, 'ca': 4.65, 'washington': 4.45, 'wa': 4.45,
+                'oregon': 4.35, 'or': 4.35, 'nevada': 4.25, 'nv': 4.25,
+                'arizona': 3.95, 'az': 3.95, 'texas': 3.55, 'tx': 3.55,
+                'louisiana': 3.45, 'la': 3.45, 'oklahoma': 3.50, 'ok': 3.50,
+                'kansas': 3.60, 'ks': 3.60, 'missouri': 3.65, 'mo': 3.65,
+                'illinois': 3.85, 'il': 3.85, 'indiana': 3.75, 'in': 3.75,
+                'ohio': 3.70, 'oh': 3.70, 'pennsylvania': 3.80, 'pa': 3.80,
+                'new york': 3.90, 'ny': 3.90, 'florida': 3.65, 'fl': 3.65,
+                'georgia': 3.55, 'ga': 3.55, 'north carolina': 3.60, 'nc': 3.60,
+                'south carolina': 3.55, 'sc': 3.55, 'tennessee': 3.50, 'tn': 3.50,
+                'kentucky': 3.55, 'ky': 3.55
+            };
+            
+            var state = location.toLowerCase();
+            for (var key in regionalPrices) {
+                if (state.includes(key)) {
+                    return regionalPrices[key];
+                }
+            }
+            return 3.75;
+        }
+
+        function getFuelMarketFactors() {
+            var date = new Date();
+            var dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+            
+            return {
+                crude: 0.98 + (Math.sin(dayOfYear / 365 * 2 * Math.PI) * 0.15),
+                seasonal: 1.0 + (Math.sin((dayOfYear - 80) / 365 * 2 * Math.PI) * 0.08),
+                demand: 0.95 + (Math.random() * 0.10)
+            };
+        }
+
+        // Enhanced operating costs
+        function getEnhancedOperatingCosts(distance, equipmentType, origin, destination) {
+            var baseCosts = appState.settings.operatingCost;
+            var equipmentMultipliers = {
+                'dry_van': 1.0, 'reefer': 1.25, 'flatbed': 1.10, 'step_deck': 1.15
+            };
+            
+            var routeDifficulty = 1.0;
+            if (origin.toLowerCase().includes('california') || destination.toLowerCase().includes('california')) {
+                routeDifficulty += 0.05;
+            }
+            if (distance > 1500) {
+                routeDifficulty += 0.03;
+            }
+            
+            var equipmentFactor = equipmentMultipliers[equipmentType] || 1.0;
+            var totalCosts = baseCosts * equipmentFactor * routeDifficulty;
+            
+            return {
+                perMile: Math.round(totalCosts * 100) / 100,
+                factors: { base: baseCosts, equipment: equipmentFactor, route: routeDifficulty }
+            };
+        }
+
+        // Enhanced distance calculator
+        function calculateDistance(from, to) {
+            var routes = {
+                'dallas-houston': 240, 'houston-dallas': 240,
+                'dallas-san antonio': 275, 'san antonio-dallas': 275,
+                'houston-san antonio': 200, 'san antonio-houston': 200,
+                'los angeles-san francisco': 380, 'san francisco-los angeles': 380,
+                'los angeles-san diego': 120, 'san diego-los angeles': 120,
+                'los angeles-atlanta': 2180, 'atlanta-los angeles': 2180,
+                'los angeles-dallas': 1440, 'dallas-los angeles': 1440,
+                'los angeles-houston': 1550, 'houston-los angeles': 1550,
+                'los angeles-phoenix': 370, 'phoenix-los angeles': 370,
+                'houston-atlanta': 790, 'atlanta-houston': 790,
+                'houston-phoenix': 1180, 'phoenix-houston': 1180,
+                'houston-denver': 880, 'denver-houston': 880,
+                'dallas-atlanta': 780, 'atlanta-dallas': 780,
+                'dallas-phoenix': 920, 'phoenix-dallas': 920,
+                'dallas-denver': 780, 'denver-dallas': 780,
+                'new york-atlanta': 870, 'atlanta-new york': 870,
+                'new york-miami': 1280, 'miami-new york': 1280,
+                'philadelphia-atlanta': 780, 'atlanta-philadelphia': 780,
+                'atlanta-miami': 650, 'miami-atlanta': 650,
+                'atlanta-tampa': 460, 'tampa-atlanta': 460,
+                'miami-tampa': 280, 'tampa-miami': 280,
+                'chicago-atlanta': 720, 'atlanta-chicago': 720,
+                'chicago-dallas': 925, 'dallas-chicago': 925,
+                'chicago-denver': 920, 'denver-chicago': 920
+            };
+            
+            var key = from.toLowerCase().replace(/,.*/, '') + '-' + to.toLowerCase().replace(/,.*/, '');
+            return routes[key] || (500 + Math.floor(Math.random() * 1000));
+        }
+
+        // Navigation functions
+        function showPage(pageId) {
+            console.log('showPage function called with:', pageId);
+            
+            try {
+                var pages = document.querySelectorAll('.page');
+                for (var i = 0; i < pages.length; i++) {
+                    pages[i].classList.remove('active');
+                }
+                
+                var navLinks = document.querySelectorAll('.nav-link');
+                for (var i = 0; i < navLinks.length; i++) {
+                    navLinks[i].classList.remove('active');
+                }
+                
+                var targetPage = document.getElementById(pageId);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                    console.log('Page switched successfully to:', pageId);
+                } else {
+                    console.error('Page not found:', pageId);
+                    return;
+                }
+                
+                var navLink = document.getElementById('nav-' + pageId);
+                if (navLink) {
+                    navLink.classList.add('active');
+                }
+                
+            } catch (error) {
+                console.error('Error switching pages:', error);
+            }
+        }
+
+        // Make showPage globally available
+        window.showPage = showPage;
+        console.log('showPage function defined and made global');
+
+        // Enhanced route analysis function
+        function analyzeRoute() {
+            console.log('Enhanced route analysis started');
+            
+            var currentLocation = document.getElementById('currentLocation').value.trim();
+            var pickupLocation = document.getElementById('pickupLocation').value.trim();
+            var deliveryLocation = document.getElementById('deliveryLocation').value.trim();
+            var loadRate = document.getElementById('loadRate').value ? parseFloat(document.getElementById('loadRate').value) : null;
+            var equipmentType = document.getElementById('equipmentType').value;
+            var targetProfit = parseFloat(document.getElementById('targetProfit').value) || 100;
+            var profitType = document.getElementById('profitType').value;
+            
+            var includeReturn = document.getElementById('includeReturn').checked;
+            var returnPickup = includeReturn ? document.getElementById('returnPickup').value.trim() : '';
+            var returnDelivery = includeReturn ? document.getElementById('returnDelivery').value.trim() : '';
+            var returnRate = includeReturn && document.getElementById('returnRate').value ? 
+                parseFloat(document.getElementById('returnRate').value) : null;
+            var returnEquipment = includeReturn ? document.getElementById('returnEquipment').value : '';
+            
+            if (!currentLocation || !pickupLocation || !deliveryLocation) {
+                alert('Please fill in all required location fields');
+                return;
+            }
+            
+            if (includeReturn && (!returnPickup || !returnDelivery)) {
+                alert('Please fill in return route locations');
+                return;
+            }
+            
+            var button = document.getElementById('analyzeButton');
+            button.textContent = 'Analyzing Routes & Market Data...';
+            button.disabled = true;
+            
+            setTimeout(function() {
+                try {
+                    // Analyze initial route
+                    var initialAnalysis = analyzeRouteSegment(
+                        currentLocation, pickupLocation, deliveryLocation, 
+                        loadRate, equipmentType, targetProfit, profitType, 'Initial Route'
+                    );
+                    
+                    var returnAnalysis = null;
+                    var roundTripAnalysis = null;
+                    
+                    // Analyze return route if included
+                    if (includeReturn) {
+                        returnAnalysis = analyzeRouteSegment(
+                            deliveryLocation, returnPickup, returnDelivery,
+                            returnRate, returnEquipment, targetProfit, profitType, 'Return Route'
+                        );
+                        
+                        // Calculate round-trip totals
+                        roundTripAnalysis = {
+                            totalMiles: initialAnalysis.totalMiles + returnAnalysis.totalMiles,
+                            totalLoadedMiles: initialAnalysis.loadedMiles + returnAnalysis.loadedMiles,
+                            totalDeadheadMiles: initialAnalysis.deadheadMiles + returnAnalysis.deadheadMiles,
+                            totalRevenue: initialAnalysis.grossRevenue + returnAnalysis.grossRevenue,
+                            totalCosts: initialAnalysis.totalCosts + returnAnalysis.totalCosts,
+                            totalProfit: (initialAnalysis.grossRevenue + returnAnalysis.grossRevenue) - 
+                                        (initialAnalysis.totalCosts + returnAnalysis.totalCosts),
+                            averageRate: (initialAnalysis.grossRevenue + returnAnalysis.grossRevenue) / 
+                                        (initialAnalysis.loadedMiles + returnAnalysis.loadedMiles)
+                        };
+                        roundTripAnalysis.profitPerMile = roundTripAnalysis.totalProfit / roundTripAnalysis.totalMiles;
+                    }
+                    
+                    // Store analysis results
+                    appState.currentAnalysis = {
+                        initial: initialAnalysis,
+                        return: returnAnalysis,
+                        roundTrip: roundTripAnalysis,
+                        timestamp: new Date()
+                    };
+                    
+                    // Display results
+                    displayEnhancedResults(appState.currentAnalysis);
+                    
+                    // Add to history
+                    var historyEntry = {
+                        date: new Date().toLocaleDateString(),
+                        route: initialAnalysis.routeName,
+                        miles: initialAnalysis.totalMiles,
+                        rate: initialAnalysis.actualRate || initialAnalysis.suggestedRate,
+                        profit: initialAnalysis.netProfit,
+                        equipmentType: equipmentType,
+                        hasReturn: includeReturn,
+                        roundTripProfit: roundTripAnalysis ? roundTripAnalysis.totalProfit : null
+                    };
+                    
+                    appState.routeHistory.unshift(historyEntry);
+                    updateDashboardStats();
+                    
+                } catch (error) {
+                    console.error('Error in enhanced analysis:', error);
+                    alert('An error occurred during analysis. Please try again.');
+                } finally {
+                    button.textContent = 'Analyze Route Profitability';
+                    button.disabled = false;
+                }
+            }, 2500);
+        }
+
+        // Analyze individual route segment
+        function analyzeRouteSegment(currentLoc, pickupLoc, deliveryLoc, rate, equipment, targetProfit, profitType, routeName) {
+            var deadheadMiles = calculateDistance(currentLoc, pickupLoc);
+            var loadedMiles = calculateDistance(pickupLoc, deliveryLoc);
+            var totalMiles = deadheadMiles + loadedMiles;
+            
+            var marketData = getMarketRate(pickupLoc, deliveryLoc, equipment, loadedMiles);
+            
+            var baseFuelPrice = getRegionalFuelPrice(currentLoc);
+            var fuelFactors = getFuelMarketFactors();
+            var fuelPrice = baseFuelPrice * fuelFactors.crude * fuelFactors.seasonal * fuelFactors.demand;
+            fuelPrice = Math.round(fuelPrice * 100) / 100;
+            
+            var operatingData = getEnhancedOperatingCosts(totalMiles, equipment, pickupLoc, deliveryLoc);
+            
+            var fuelCost = (totalMiles / appState.settings.truckMpg) * fuelPrice;
+            var driverCost = totalMiles * appState.settings.driverPay;
+            var operatingCost = totalMiles * operatingData.perMile;
+            var totalCosts = fuelCost + driverCost + operatingCost;
+            
+            var costs = { fuelCost, driverCost, operatingCost };
+            
+            // Calculate rate if not provided
+            var actualRate = rate;
+            var suggestedRate = null;
+            var rateCalculation = null;
+            
+            if (!rate) {
+                rateCalculation = calculateMinimumRate(costs, targetProfit, profitType, loadedMiles);
+                suggestedRate = rateCalculation.minimumRate;
+                actualRate = suggestedRate;
+                
+                // Show rate suggestion
+                showRateSuggestion(rateCalculation, marketData, profitType, targetProfit);
+            }
+            
+            var grossRevenue = loadedMiles * actualRate;
+            var netProfit = grossRevenue - totalCosts;
+            var profitPerMile = netProfit / totalMiles;
+            var marketComparison = actualRate - marketData.rate;
+            
+            return {
+                routeName: pickupLoc + ' → ' + deliveryLoc,
+                currentLocation: currentLoc,
+                pickupLocation: pickupLoc,
+                deliveryLocation: deliveryLoc,
+                deadheadMiles, loadedMiles, totalMiles,
+                actualRate, suggestedRate, rateCalculation,
+                grossRevenue, totalCosts, netProfit, profitPerMile,
+                fuelCost, driverCost, operatingCost, fuelPrice,
+                marketData, operatingData, marketComparison,
+                equipmentType: equipment
+            };
+        }
+
+        // Show rate suggestion
+        function showRateSuggestion(rateCalc, marketData, profitType, targetProfit) {
+            var suggestionDiv = document.getElementById('rateSuggestion');
+            var suggestionText = document.getElementById('rateSuggestionText');
+            
+            var profitDesc = profitType === 'per_mile' ? '$' + targetProfit + ' per mile' : '$' + targetProfit + ' total';
+            var marketComparison = rateCalc.minimumRate > marketData.rate ? 
+                ' (Above market rate of $' + marketData.rate.toFixed(2) + ')' :
+                ' (Below market rate of $' + marketData.rate.toFixed(2) + ')';
+            
+            suggestionText.innerHTML = 
+                '<strong>Minimum rate for ' + profitDesc + ' profit:</strong> $' + 
+                rateCalc.minimumRate.toFixed(2) + '/mile' + marketComparison +
+                '<br><small>Total costs: $' + Math.round(rateCalc.totalCosts) + 
+                ' • Required revenue: $' + Math.round(rateCalc.requiredRevenue) + '</small>';
+            
+            suggestionDiv.style.display = 'block';
+        }
+
+        // Enhanced results display
+        function displayEnhancedResults(analysis) {
+            var resultsContainer = document.getElementById('analysisResults');
+            var initial = analysis.initial;
+            var returnRoute = analysis.return;
+            var roundTrip = analysis.roundTrip;
+            
+            var html = '<h3>Route Analysis Results</h3>';
+            
+            // Initial route results
+            html += generateRouteHTML(initial, 'Initial Route');
+            
+            // Return route results
+            if (returnRoute) {
+                html += generateRouteHTML(returnRoute, 'Return Route');
+                
+                // Round-trip summary
+                html += generateRoundTripHTML(roundTrip);
+            }
+            
+            // Add link to export tab
+            html += '\
+                <div style="text-align: center; margin-top: 2rem; padding: 1.5rem; background: var(--bg-light); border-radius: 8px;">\
+                    <h4 style="color: var(--primary-blue); margin-bottom: 1rem;">📊 Export This Analysis</h4>\
+                    <p style="color: var(--text-light); margin-bottom: 1rem;">Generate professional reports for clients and record keeping</p>\
+                    <button class="btn btn-success" onclick="showPage(\'export\')">\
+                        Go to Export Tab\
+                    </button>\
+                </div>';
+            
+            resultsContainer.innerHTML = html;
+            resultsContainer.style.display = 'block';
+            
+            // Update the export tab with current analysis
+            updateExportTab();
+        }
+
+        function generateRouteHTML(route, title) {
+            var profitClass = route.netProfit >= 0 ? 'profit-positive' : 'profit-negative';
+            var profitText = route.netProfit >= 0 ? 'Profitable' : 'Not Profitable';
+            
+            var rateDisplay = route.suggestedRate ? 
+                'Suggested Rate: $' + route.suggestedRate.toFixed(2) + '/mile' :
+                'Current Rate: $' + route.actualRate.toFixed(2) + '/mile';
+            
+            return '\
+                <h4 style="color: var(--primary-blue); margin: 2rem 0 1rem 0;">' + title + ': ' + route.routeName + '</h4>\
+                <div style="margin: 1rem 0;">\
+                    <span class="profit-badge ' + profitClass + '">' + profitText + ': $' + Math.round(route.netProfit) + '</span>\
+                    <span style="margin-left: 1rem; color: var(--text-light);">' + rateDisplay + '</span>\
+                </div>\
+                \
+                <div class="route-details">\
+                    <div class="detail-card">\
+                        <h4>Distance Breakdown</h4>\
+                        <p>Deadhead: ' + route.deadheadMiles + ' miles</p>\
+                        <p>Loaded: ' + route.loadedMiles + ' miles</p>\
+                        <p>Total: ' + route.totalMiles + ' miles</p>\
+                    </div>\
+                    <div class="detail-card">\
+                        <h4>Financial Summary</h4>\
+                        <p>Gross Revenue: $' + Math.round(route.grossRevenue) + '</p>\
+                        <p>Total Costs: $' + Math.round(route.totalCosts) + '</p>\
+                        <p>Net Profit: $' + Math.round(route.netProfit) + '</p>\
+                        <p>Profit/Mile: $' + route.profitPerMile.toFixed(2) + '</p>\
+                    </div>\
+                    <div class="detail-card">\
+                        <h4>Cost Breakdown</h4>\
+                        <p>Fuel: $' + Math.round(route.fuelCost) + ' <span class="fuel-price-indicator">$' + route.fuelPrice.toFixed(2) + '/gal</span></p>\
+                        <p>Driver Pay: $' + Math.round(route.driverCost) + '</p>\
+                        <p>Operating: $' + Math.round(route.operatingCost) + '</p>\
+                    </div>\
+                    <div class="detail-card">\
+                        <h4>Market Analysis</h4>\
+                        <p>Market Rate: $' + route.marketData.rate.toFixed(2) + '/mile</p>\
+                        <p>Difference: ' + (route.marketComparison >= 0 ? '+' : '') + '$' + route.marketComparison.toFixed(2) + '/mile</p>\
+                        <p>Confidence: ' + route.marketData.confidence + '%</p>\
+                        <p>Equipment: ' + route.equipmentType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) + '</p>\
+                    </div>\
+                </div>';
+        }
+
+        function generateRoundTripHTML(roundTrip) {
+            var profitClass = roundTrip.totalProfit >= 0 ? 'profit-positive' : 'profit-negative';
+            
+            return '\
+                <div class="round-trip-summary">\
+                    <h4>🔄 Round-Trip Summary</h4>\
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">\
+                        <div>\
+                            <strong>Total Miles:</strong> ' + roundTrip.totalMiles.toLocaleString() + '<br>\
+                            <small>Loaded: ' + roundTrip.totalLoadedMiles.toLocaleString() + ' • Deadhead: ' + roundTrip.totalDeadheadMiles.toLocaleString() + '</small>\
+                        </div>\
+                        <div>\
+                            <strong>Total Revenue:</strong> $' + Math.round(roundTrip.totalRevenue).toLocaleString() + '<br>\
+                            <small>Avg Rate: $' + roundTrip.averageRate.toFixed(2) + '/mile</small>\
+                        </div>\
+                        <div>\
+                            <strong>Total Costs:</strong> $' + Math.round(roundTrip.totalCosts).toLocaleString() + '<br>\
+                            <small>Cost/Mile: $' + (roundTrip.totalCosts / roundTrip.totalMiles).toFixed(2) + '</small>\
+                        </div>\
+                        <div>\
+                            <strong class="' + profitClass + '">Total Profit:</strong> $' + Math.round(roundTrip.totalProfit).toLocaleString() + '<br>\
+                            <small>Profit/Mile: $' + roundTrip.profitPerMile.toFixed(2) + '</small>\
+                        </div>\
+                    </div>\
+                </div>';
+        }
+
+        // Export tab functions
+        function updateExportTab() {
+            if (!appState.currentAnalysis) {
+                document.getElementById('noAnalysisMessage').style.display = 'block';
+                document.getElementById('exportOptions').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('noAnalysisMessage').style.display = 'none';
+            document.getElementById('exportOptions').style.display = 'block';
+
+            var analysis = appState.currentAnalysis;
+            var summaryHTML = generateAnalysisSummary(analysis);
+            document.getElementById('analysisSummary').innerHTML = summaryHTML;
+        }
+
+        function generateAnalysisSummary(analysis) {
+            var initial = analysis.initial;
+            var roundTrip = analysis.roundTrip;
+            
+            var html = '\
+                <div class="route-details">\
+                    <div class="detail-card">\
+                        <h4>📍 Route Information</h4>\
+                        <p><strong>Initial Route:</strong> ' + initial.routeName + '</p>';
+                        
+            if (roundTrip) {
+                html += '<p><strong>Return Route:</strong> ' + analysis.return.routeName + '</p>';
+                html += '<p><strong>Total Distance:</strong> ' + roundTrip.totalMiles.toLocaleString() + ' miles</p>';
+            } else {
+                html += '<p><strong>Total Distance:</strong> ' + initial.totalMiles.toLocaleString() + ' miles</p>';
+            }
+            
+            html += '</div>\
+                    <div class="detail-card">\
+                        <h4>💰 Financial Summary</h4>';
+                        
+            if (roundTrip) {
+                var profitClass = roundTrip.totalProfit >= 0 ? 'profit-positive' : 'profit-negative';
+                html += '<p><strong>Total Revenue:</strong> $' + Math.round(roundTrip.totalRevenue).toLocaleString() + '</p>';
+                html += '<p><strong>Total Costs:</strong> $' + Math.round(roundTrip.totalCosts).toLocaleString() + '</p>';
+                html += '<p><strong class="' + profitClass + '">Total Profit:</strong> $' + Math.round(roundTrip.totalProfit).toLocaleString() + '</p>';
+                html += '<p><strong>Profit per Mile:</strong> $' + roundTrip.profitPerMile.toFixed(2) + '</p>';
+            } else {
+                var profitClass = initial.netProfit >= 0 ? 'profit-positive' : 'profit-negative';
+                html += '<p><strong>Revenue:</strong> $' + Math.round(initial.grossRevenue).toLocaleString() + '</p>';
+                html += '<p><strong>Costs:</strong> $' + Math.round(initial.totalCosts).toLocaleString() + '</p>';
+                html += '<p><strong class="' + profitClass + '">Profit:</strong> $' + Math.round(initial.netProfit).toLocaleString() + '</p>';
+                html += '<p><strong>Profit per Mile:</strong> $' + initial.profitPerMile.toFixed(2) + '</p>';
+            }
+            
+            html += '</div>\
+                    <div class="detail-card">\
+                        <h4>📊 Analysis Details</h4>\
+                        <p><strong>Equipment:</strong> ' + initial.equipmentType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) + '</p>\
+                        <p><strong>Market Rate:</strong> $' + initial.marketData.rate.toFixed(2) + '/mile</p>\
+                        <p><strong>Confidence:</strong> ' + initial.marketData.confidence + '%</p>\
+                        <p><strong>Generated:</strong> ' + analysis.timestamp.toLocaleString() + '</p>\
+                    </div>\
+                </div>';
+                
+            return html;
+        }
+
+        // Enhanced PDF export function
+        function generatePDFReport() {
+            if (!appState.currentAnalysis) {
+                alert('No analysis to export. Please analyze a route first.');
+                return;
+            }
+            
+            var analysis = appState.currentAnalysis;
+            var reportFormat = document.getElementById('reportFormat').value;
+            var includeMarketData = document.getElementById('includeMarketData').value === 'yes';
+            var companyName = document.getElementById('companyName').value || 'TrustedRoutes';
+            
+            var pdfContent = generateDetailedPDFContent(analysis, reportFormat, includeMarketData, companyName);
+            
+            // Create download link for PDF data
+            var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(pdfContent));
+            var downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "trustedroutes_report_" + new Date().toISOString().split('T')[0] + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            
+            // Add to export history
+            addToExportHistory('PDF Report', reportFormat);
+            
+            alert('PDF report data generated! This will be processed into a professional PDF using the PDF processing skill.');
+        }
+
+        function generateDetailedPDFContent(analysis, format, includeMarket, companyName) {
+            return {
+                title: companyName + ' - Route Analysis Report',
+                subtitle: 'Professional Route Profitability Analysis',
+                date: new Date().toLocaleDateString(),
+                format: format,
+                includeMarketData: includeMarket,
+                company: companyName,
+                analysis: {
+                    initial: analysis.initial,
+                    return: analysis.return,
+                    roundTrip: analysis.roundTrip,
+                    timestamp: analysis.timestamp
+                },
+                summary: {
+                    totalMiles: analysis.roundTrip ? analysis.roundTrip.totalMiles : analysis.initial.totalMiles,
+                    totalProfit: analysis.roundTrip ? analysis.roundTrip.totalProfit : analysis.initial.netProfit,
+                    profitPerMile: analysis.roundTrip ? analysis.roundTrip.profitPerMile : analysis.initial.profitPerMile,
+                    recommendation: analysis.initial.netProfit >= 0 ? 'RECOMMENDED' : 'NOT RECOMMENDED'
+                }
+            };
+        }
+
+        // Legacy export functions (now enhanced)
+        function exportToPDF() {
+            // Redirect to new dedicated function
+            generatePDFReport();
+        }
+
+        function exportToExcel() {
+            if (!appState.currentAnalysis) {
+                alert('No analysis to export. Please analyze a route first.');
+                return;
+            }
+            
+            var analysis = appState.currentAnalysis;
+            var csvContent = generateCSVContent(analysis);
+            
+            // Create a download link for the CSV content
+            var fileName = 'trustedroutes_analysis_' + new Date().toISOString().split('T')[0] + '.csv';
+            var dataStr = "data:text/csv;charset=utf-8," + encodeURIComponent(csvContent);
+            var downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", fileName);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            
+            // Add to export history
+            addToExportHistory('Excel/CSV', 'Comprehensive Data');
+            
+            alert('Analysis exported to CSV format! You can open this in Excel for further analysis.');
+        }
+
+        function generateCSVContent(analysis) {
+            var csv = 'TrustedRoutes Analysis Report\n';
+            csv += 'Generated on,' + new Date().toLocaleDateString() + '\n\n';
+            
+            // Initial Route
+            csv += 'INITIAL ROUTE ANALYSIS\n';
+            csv += 'Route,' + analysis.initial.routeName + '\n';
+            csv += 'Equipment Type,' + analysis.initial.equipmentType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) + '\n';
+            csv += 'Current Location,' + analysis.initial.currentLocation + '\n';
+            csv += 'Pickup Location,' + analysis.initial.pickupLocation + '\n';
+            csv += 'Delivery Location,' + analysis.initial.deliveryLocation + '\n';
+            csv += '\nDISTANCE BREAKDOWN\n';
+            csv += 'Deadhead Miles,' + analysis.initial.deadheadMiles + '\n';
+            csv += 'Loaded Miles,' + analysis.initial.loadedMiles + '\n';
+            csv += 'Total Miles,' + analysis.initial.totalMiles + '\n';
+            csv += '\nFINANCIAL ANALYSIS\n';
+            csv += 'Load Rate ($/mile),$' + analysis.initial.actualRate.toFixed(2) + '\n';
+            csv += 'Gross Revenue,$' + Math.round(analysis.initial.grossRevenue) + '\n';
+            csv += 'Fuel Cost,$' + Math.round(analysis.initial.fuelCost) + '\n';
+            csv += 'Driver Pay,$' + Math.round(analysis.initial.driverCost) + '\n';
+            csv += 'Operating Cost,$' + Math.round(analysis.initial.operatingCost) + '\n';
+            csv += 'Total Costs,$' + Math.round(analysis.initial.totalCosts) + '\n';
+            csv += 'Net Profit,$' + Math.round(analysis.initial.netProfit) + '\n';
+            csv += 'Profit per Mile,$' + analysis.initial.profitPerMile.toFixed(2) + '\n';
+            csv += '\nMARKET ANALYSIS\n';
+            csv += 'Market Rate ($/mile),$' + analysis.initial.marketData.rate.toFixed(2) + '\n';
+            csv += 'Rate Difference ($/mile),$' + analysis.initial.marketComparison.toFixed(2) + '\n';
+            csv += 'Market Confidence,' + analysis.initial.marketData.confidence + '%\n';
+            csv += 'Fuel Price ($/gal),$' + analysis.initial.fuelPrice.toFixed(2) + '\n';
+            
+            // Return Route (if exists)
+            if (analysis.return) {
+                csv += '\n\nRETURN ROUTE ANALYSIS\n';
+                csv += 'Route,' + analysis.return.routeName + '\n';
+                csv += 'Equipment Type,' + analysis.return.equipmentType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) + '\n';
+                csv += 'Deadhead Miles,' + analysis.return.deadheadMiles + '\n';
+                csv += 'Loaded Miles,' + analysis.return.loadedMiles + '\n';
+                csv += 'Total Miles,' + analysis.return.totalMiles + '\n';
+                csv += 'Load Rate ($/mile),$' + analysis.return.actualRate.toFixed(2) + '\n';
+                csv += 'Gross Revenue,$' + Math.round(analysis.return.grossRevenue) + '\n';
+                csv += 'Total Costs,$' + Math.round(analysis.return.totalCosts) + '\n';
+                csv += 'Net Profit,$' + Math.round(analysis.return.netProfit) + '\n';
+                csv += 'Profit per Mile,$' + analysis.return.profitPerMile.toFixed(2) + '\n';
+                
+                // Round Trip Summary
+                csv += '\n\nROUND-TRIP SUMMARY\n';
+                csv += 'Total Miles,' + analysis.roundTrip.totalMiles + '\n';
+                csv += 'Total Loaded Miles,' + analysis.roundTrip.totalLoadedMiles + '\n';
+                csv += 'Total Deadhead Miles,' + analysis.roundTrip.totalDeadheadMiles + '\n';
+                csv += 'Total Revenue,$' + Math.round(analysis.roundTrip.totalRevenue) + '\n';
+                csv += 'Total Costs,$' + Math.round(analysis.roundTrip.totalCosts) + '\n';
+                csv += 'Total Profit,$' + Math.round(analysis.roundTrip.totalProfit) + '\n';
+                csv += 'Average Rate ($/mile),$' + analysis.roundTrip.averageRate.toFixed(2) + '\n';
+                csv += 'Profit per Mile,$' + analysis.roundTrip.profitPerMile.toFixed(2) + '\n';
+            }
+            
+            return csv;
+        }
+
+        // Save export settings
+        function saveExportSettings() {
+            var settings = {
+                companyName: document.getElementById('companyName').value,
+                reportFormat: document.getElementById('reportFormat').value,
+                includeMarketData: document.getElementById('includeMarketData').value
+            };
+            
+            localStorage.setItem('trustedRoutesExportSettings', JSON.stringify(settings));
+            alert('Export settings saved successfully!');
+        }
+
+        // Load export settings
+        function loadExportSettings() {
+            var savedSettings = localStorage.getItem('trustedRoutesExportSettings');
+            if (savedSettings) {
+                var settings = JSON.parse(savedSettings);
+                document.getElementById('companyName').value = settings.companyName || 'RMTD Logistics';
+                document.getElementById('reportFormat').value = settings.reportFormat || 'detailed';
+                document.getElementById('includeMarketData').value = settings.includeMarketData || 'yes';
+            }
+        }
+
+        // Add to export history
+        function addToExportHistory(type, format) {
+            if (!appState.exportHistory) {
+                appState.exportHistory = [];
+            }
+            
+            var historyItem = {
+                type: type,
+                format: format,
+                route: appState.currentAnalysis.initial.routeName,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            appState.exportHistory.unshift(historyItem);
+            updateExportHistory();
+        }
+
+        function updateExportHistory() {
+            var historyContainer = document.getElementById('exportHistory');
+            
+            if (!appState.exportHistory || appState.exportHistory.length === 0) {
+                historyContainer.innerHTML = '\
+                    <div class="history-item">\
+                        <div class="route-info">\
+                            <h4>No exports yet</h4>\
+                            <div class="route-meta">Your exported files will appear here</div>\
+                        </div>\
+                    </div>';
+                return;
+            }
+            
+            var html = '';
+            for (var i = 0; i < Math.min(5, appState.exportHistory.length); i++) {
+                var item = appState.exportHistory[i];
+                html += '\
+                    <div class="history-item">\
+                        <div class="route-info">\
+                            <h4>' + item.type + ' - ' + item.route + '</h4>\
+                            <div class="route-meta">Format: ' + item.format + ' • ' + item.timestamp + '</div>\
+                        </div>\
+                        <div class="profit-badge profit-positive">✓ Exported</div>\
+                    </div>';
+            }
+            
+            historyContainer.innerHTML = html;
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            var totalRoutes = appState.routeHistory.length;
+            var totalProfit = 0;
+            var profitableCount = 0;
+            
+            for (var i = 0; i < appState.routeHistory.length; i++) {
+                var route = appState.routeHistory[i];
+                totalProfit += route.profit;
+                if (route.profit > 0) profitableCount++;
+            }
+            
+            document.getElementById('totalRoutes').textContent = totalRoutes;
+            document.getElementById('avgProfit').textContent = totalRoutes > 0 ? 
+                '$' + Math.round(totalProfit / totalRoutes) : '$0';
+            document.getElementById('profitablePercent').textContent = totalRoutes > 0 ? 
+                Math.round((profitableCount / totalRoutes) * 100) + '%' : '0%';
+            document.getElementById('avgMarketRate').textContent = '$2.65'; // Placeholder
+        }
+
+        // Save settings function
+        function saveSettings() {
+            appState.settings.truckMpg = parseFloat(document.getElementById('truckMpg').value);
+            appState.settings.operatingCost = parseFloat(document.getElementById('operatingCost').value);
+            appState.settings.driverPay = parseFloat(document.getElementById('driverPay').value);
+            appState.settings.homeBase = document.getElementById('homeBase').value;
+            alert('Settings saved successfully!');
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - TrustedRoutes v2.0 initializing...');
+            
+            // Make all functions globally available
+            window.toggleReturnRoute = toggleReturnRoute;
+            window.analyzeRoute = analyzeRoute;
+            window.exportToExcel = exportToExcel;
+            window.generatePDFReport = generatePDFReport;
+            window.saveExportSettings = saveExportSettings;
+            window.saveSettings = saveSettings;
+            
+            console.log('All functions made globally available');
+            
+            document.getElementById('routeForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                analyzeRoute();
+            });
+            
+            // Load saved export settings
+            loadExportSettings();
+            
+            // Initialize export tab
+            updateExportTab();
+            
+            console.log('TrustedRoutes v2.0 fully initialized and ready!');
+        });
+    </script>
+</body>
+</html>
